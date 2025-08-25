@@ -30,6 +30,7 @@ def main():
         device=device,
         use_offload_folder=OFFLOAD_DIR
     )
+    #text_embedder = T5Embedder(MODEL_PATH,local_files_only=True,use_offload_folder=OFFLOAD_DIR)
     tokenizer, text_encoder = text_embedder.tokenizer, text_embedder.model
 
     tokens = tokenizer(

@@ -130,12 +130,16 @@ class RoboticDiffusionTransformerModel(object):
             return 
         print(f'Loading weights from {pretrained}')
         filename = os.path.basename(pretrained)
-        if filename.endswith('.pt'):
+        if filename.endswith('.pt') :
             checkpoint =  torch.load(pretrained)
             self.policy.load_state_dict(checkpoint["module"])
         elif filename.endswith('.safetensors'):
             from safetensors.torch import load_model
-            load_model(self.policy, pretrained)
+            load_model(self.policy, pretrained)  
+        elif filename.endswith('.bin'):
+            checkpoint =  torch.load(pretrained)
+            self.policy.load_state_dict(checkpoint)            
+
         else:
             raise NotImplementedError(f"Unknown checkpoint format: {pretrained}")
 

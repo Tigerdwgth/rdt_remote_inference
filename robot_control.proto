@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package robot_control;
+
+// 机器人控制服务
+service RobotControlService {
+  // 获取机器人动作
+  rpc GetAction(RobotState) returns (RobotAction);
+  
+  // 发送机器人状态更新
+  rpc UpdateStatus(StatusUpdate) returns (StatusResponse);
+}
+
+// 机器人状态消息
+message RobotState {
+  // 关节位置 (14维: 左臂7个 + 右臂7个)
+  repeated double joint_positions = 1;
+  
+  // 图像数据 (base64编码)
+  repeated ImageData images = 2;
+  
+  // 机器人基座位置和方向 (可选)
+  optional BasePosition base_position = 3;
+  
+  // 时间戳
+  int64 timestamp = 4;
+}
+
+// 图像数据
+message ImageData {
+  string camera_name = 1;  // cam_high, cam_right_wrist, cam_left_wrist
+  bytes image_data = 2;    // JPEG编码的图像数据
+  int32 width = 3;
+  int32 height = 4;
+}
+
+// 机器人基座位置
+message BasePosition {
+  double x = 1;
+  double y = 2;
+  double theta = 3;
+}
+
+// 机器人动作指令
+message RobotAction {
+  // 关节动作序列 (chunk_size x 14维)
+  repeated JointAction joint_actions = 1;
+  
+  // 基座移动指令 (可选)
+  optional BaseVelocity base_velocity = 2;
+  
+  // 动作序列长度
+  int32 action_length = 3;
+}
+
+// 单个关节动作
+message JointAction {
+  repeated double positions = 1;  // 14维关节位置
+}
+
+// 基座速度指令
+message BaseVelocity {
+  double linear_x = 1;
+  double angular_z = 2;
+}
+
+// 状态更新消息
+message StatusUpdate {
+  string robot_id = 1;
+  string status = 2;  // "ready", "executing", "error", etc.
+  string message = 3;
+}
+
+// 状态响应
+message StatusResponse {
+  bool success = 1;
+  string message = 2;
+}

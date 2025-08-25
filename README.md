@@ -34,16 +34,17 @@ The following guides include the [installation](#installation), [fine-tuning](#f
     cd RoboticsDiffusionTransformer
     
     # Create a Conda environment
-    conda create -n rdt python=3.10.0
+    conda create -n rdt python=3.10.0 --prefix
     conda activate rdt
     
     # Install pytorch
     # Look up https://pytorch.org/get-started/previous-versions/ with your cuda version for a correct command
     pip install torch==2.1.0 torchvision==0.16.0  --index-url https://download.pytorch.org/whl/cu121
-    
+    conda install -c nvidia cuda-toolkit    
     # Install packaging
     pip install packaging==24.0
     
+
     # Install flash-attn
     pip install flash-attn --no-build-isolation
     
@@ -197,11 +198,7 @@ We have encapsulated the inference of the model into a class named `RoboticDiffu
 We provide an example hardware code in [this file](scripts/agilex_inference.py) for deployment on Mobile ALOHA, and the corresponding running script in [this file](inference.sh) (`inference.sh`), which is detailed below;
 
    ```bash
-      python -m scripts.agilex_inference \
-         --use_actions_interpolation \
-         --pretrained_model_name_or_path=<PATH TO MODEL CHECKPOINT> \  # your finetuned checkpoint: e.g., checkpoints/rdt-finetune-1b/checkpoint-<STEP NUMBER>, checkpoints/rdt-finetune-1b/checkpoint-<STEP NUMBER>/pytorch_model/mp_rank_00_model_states.pt, the same before
-         --lang_embeddings_path=<PATH TO YOUR INSTURCTION EMBEDDINGS> \ # e.g. outs/lang_embeddings/your_instr.pt"
-         --ctrl_freq=25    # your control frequency
+      python -m scripts.agilex_inference --use_actions_interpolation --pretrained_model_name_or_path="/mnt/nas/public/geshijia/rdt/models--robotics-diffusion-transformer--rdt-1b/snapshots/eb09036cc64ca4945051acbd1bd581d30a1d7711/pytorch_model.bin" --lang_embeddings_path="/home/aloha/gsj/RoboticsDiffusionTransformer/outs/handover_pan.pt" --ctrl_freq=25    
    ```
 
 **IMPORTANT**: If you on-board GPU memory is not enough to encode the language, please refer to [this file](scripts/encode_lang.py) for precomputation and specify the language embedding path in `inference.sh`. Detail instructions are provided below:

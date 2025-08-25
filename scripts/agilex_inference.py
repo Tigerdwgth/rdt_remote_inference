@@ -35,6 +35,7 @@ lang_embeddings = None
 # debug
 preload_images = None
 
+# import pdb;pdb.set_trace()
 
 # Initialize the model
 def make_policy(args):
@@ -229,6 +230,7 @@ def model_inference(args, config, ros_operator):
     right0 = [-0.00133514404296875, 0.00438690185546875, 0.034523963928222656, -0.053597450256347656, -0.00476837158203125, -0.00209808349609375, 3.557830810546875]
     left1 = [-0.00133514404296875, 0.00209808349609375, 0.01583099365234375, -0.032616615295410156, -0.00286102294921875, 0.00095367431640625, -0.3393220901489258]
     right1 = [-0.00133514404296875, 0.00247955322265625, 0.01583099365234375, -0.032616615295410156, -0.00286102294921875, 0.00095367431640625, -0.3397035598754883]
+    
     ros_operator.puppet_arm_publish_continuous(left0, right0)
     input("Press enter to continue")
     ros_operator.puppet_arm_publish_continuous(left1, right1)
@@ -266,6 +268,7 @@ def model_inference(args, config, ros_operator):
                 else:
                     interp_actions = action[np.newaxis, :]
                 # Execute the interpolated actions one by one
+                print(f"[Debug] pre {pre_action} future {interp_actions}")
                 for act in interp_actions:
                     left_action = act[:7]
                     right_action = act[7:14]
@@ -329,7 +332,7 @@ class RosOperator:
         self.puppet_arm_left_publisher.publish(joint_state_msg)
         joint_state_msg.position = right
         self.puppet_arm_right_publisher.publish(joint_state_msg)
-
+a
     def robot_base_publish(self, vel):
         vel_msg = Twist()
         vel_msg.linear.x = vel[0]
@@ -341,6 +344,7 @@ class RosOperator:
         self.robot_base_publisher.publish(vel_msg)
 
     def puppet_arm_publish_continuous(self, left, right):
+        # import pdb;pdb.set_trace()
         rate = rospy.Rate(self.args.publish_rate)
         left_arm = None
         right_arm = None
